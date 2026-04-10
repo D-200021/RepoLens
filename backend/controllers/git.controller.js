@@ -1,7 +1,21 @@
-export const fetchTree = async (req, res) => {
+export const fetchTree = async (owner, repo) => {
     try {
-        const { owner, repo } = req.body
+        const r = await fetch(
+            `https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`
+        );
+        if (!r.ok) throw new Error("Cannot fetch repo tree. Check URL or rate limit.");
+        const d = await r.json();
+        const data = d.tree || [];
+        return data;
+    } catch (error) {
+        console.log(error);
+        return [];
+    }
+}
 
+export const fetchTreeUI = async (req, res) => {
+    try {
+        const { owner, repo } = req.body;
         const r = await fetch(
             `https://api.github.com/repos/${owner}/${repo}/git/trees/HEAD?recursive=1`
         );
@@ -11,26 +25,24 @@ export const fetchTree = async (req, res) => {
         res.status(200).json(data);
     } catch (error) {
         console.log(error);
+        res.status(500).json({ error: "Internal server error" });
     }
 }
 
-export const fetchReadme = async (req, res) => {
+export const fetchReadme = async (owner, repo) => {
     try {
-        const { owner, repo } = req.body;
         const r = await fetch(
             `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/README.md`
         );
         if (!r.ok) {
-            res.status(404).json("No Data Found");
+            return "No Data Found";
         } else {
             const data = await r.text();
-            res.status(200).json(data);
+            return data;
         }
-
-
-
     } catch (error) {
         console.log(error);
+        return "No Data Found";
     }
 }
 

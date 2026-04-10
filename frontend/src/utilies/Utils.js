@@ -58,31 +58,6 @@ export const isValidDiagram = (obj) => {
     return true;
 }
 
-export const callOverView = async (provider, owner, repo, fileCount, filePaths, readme) => {
-    try {
-        const AUTH_TOKEN = await cookieStore.get(KEY)
-        const response = await fetch("/api/v1/ai/overview", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + AUTH_TOKEN.value
-            },
-            body: JSON.stringify({
-                provider,
-                owner,
-                repo,
-                fileCount,
-                filePaths,
-                readme
-            })
-        })
-        return response.json();
-    } catch (error) {
-        throw new Error(error.message || "AI error");
-    }
-
-}
-
 export const callAI = async (provider, owner, repo, fileCount, filePaths, readme) => {
     try {
         const AUTH_TOKEN = await cookieStore.get(KEY)
@@ -108,7 +83,29 @@ export const callAI = async (provider, owner, repo, fileCount, filePaths, readme
 
 }
 
-export const callDiagram = async (provider, owner, repo, filePaths) => {
+export const callOverView = async (provider, owner, repo) => {
+    try {
+        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const response = await fetch("/api/v1/ai/overview", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + AUTH_TOKEN.value
+            },
+            body: JSON.stringify({
+                provider,
+                owner,
+                repo
+            })
+        })
+        return response.json();
+    } catch (error) {
+        throw new Error(error.message || "AI error");
+    }
+
+}
+
+export const callDiagram = async (provider, owner, repo) => {
     try {
         const AUTH_TOKEN = await cookieStore.get(KEY)
         const response = await fetch("/api/v1/ai/diagram", {
@@ -120,8 +117,7 @@ export const callDiagram = async (provider, owner, repo, filePaths) => {
             body: JSON.stringify({
                 provider,
                 owner,
-                repo,
-                filePaths
+                repo
             })
         })
         return response.json();

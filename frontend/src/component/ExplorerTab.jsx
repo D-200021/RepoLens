@@ -1,4 +1,5 @@
 import FileTree from "./FileTree";
+import Editor from "@monaco-editor/react";
 
 const ExplorerTab = ({ repoData, selectedFile, fileLoading, fileContent, onFileSelect }) => (
     <div style={{ display: "flex", height: "100%", animation: "fadeIn 0.3s ease" }}>
@@ -28,7 +29,7 @@ const ExplorerTab = ({ repoData, selectedFile, fileLoading, fileContent, onFileS
             )}
 
             {selectedFile && !fileLoading && (
-                <div style={{ padding: 0 }}>
+                <div style={{ padding: 0, width: "100%", height: "100%" }}>
                     {/* Sticky file header */}
                     <div style={{ padding: "10px 20px", background: "var(--bg1)", borderBottom: "1px solid var(--border)", display: "flex", alignItems: "center", gap: 8, position: "sticky", top: 0, zIndex: 1 }}>
                         <span style={{ fontSize: 11, color: "var(--text2)" }}>◈</span>
@@ -37,10 +38,23 @@ const ExplorerTab = ({ repoData, selectedFile, fileLoading, fileContent, onFileS
                             {selectedFile.split(".").pop()?.toUpperCase()}
                         </span>
                     </div>
-                    {fileContent
-                        ? <pre style={{ margin: 0, padding: "20px 24px", fontSize: 12.5, lineHeight: 1.75, fontFamily: "var(--font-mono)", color: "var(--text0)", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>{fileContent}</pre>
-                        : <div style={{ padding: 24, color: "var(--text2)", fontSize: 13 }}>Binary or unavailable file.</div>
-                    }
+                    <Editor
+                        value={fileContent || ""}
+                        language={selectedFile.split(".").pop()}
+                        theme="vs-dark"
+                        options={{
+                            readOnly: true,
+                            minimap: { enabled: false },
+                            fontSize: 12.5,
+                            lineNumbers: "on",
+                            scrollBeyondLastLine: false,
+                            wordWrap: "on",
+                            minimap: { enabled: true },
+                            bracketPairColorization: { enabled: true },
+                            guides: { bracketPairs: true, highlightActiveBracketPair: true },
+                            contextmenu: true
+                        }}
+                    />
                 </div>
             )}
         </div>

@@ -41,24 +41,25 @@ const GitHubExplainer = () => {
 
         try {
             setLoadingStep("Fetching file tree…");
+
             const tree = await fetchTree(parsed.owner, parsed.repo);
-            const filtered = tree.filter(f => f.type === "blob" && !f.path.startsWith(".git")).slice(0, 300);
+            const filtered = tree.filter(f => f.type === "blob" && !f.path.startsWith(".git"));
             const filePaths = filtered.map(f => f.path).join("\n");
 
+
             setLoadingStep("Reading README…");
-            const readme = await fetchReadme(parsed.owner, parsed.repo);
 
             setLoadingStep("Generating deep overview…");
 
-            const explanation = await callOverView(provider, parsed.owner, parsed.repo, filtered.length, filePaths, readme.slice(0, 4000));
+            const explanation = await callOverView(provider, parsed.owner, parsed.repo);
 
             setLoadingStep("Building flow diagram…");
-            const diagramRaw = await callDiagram(provider, parsed.owner, parsed.repo, filePaths);
+            const diagramRaw = await callDiagram(provider, parsed.owner, parsed.repo);
 
             const diagram = parseDiagram(diagramRaw);
             if (!diagram) console.warn("Diagram parse failed:", diagramRaw);
 
-            setRepoData({ owner: parsed.owner, repo: parsed.repo, explanation, diagram, tree: buildNestedTree(filtered), flatTree: filtered, readme, usedProvider: provider });
+            setRepoData({ owner: parsed.owner, repo: parsed.repo, explanation, diagram, tree: buildNestedTree(filtered), flatTree: filtered, usedProvider: provider });
             setChatProvider(provider);
             setChatMessages([{ role: "assistant", content: `Hi! I've analyzed **${parsed.owner}/${parsed.repo}** using ${PROVIDERS[provider].name}. Ask me anything about its architecture, code, or how to use it.` }]);
         } catch (e) {
