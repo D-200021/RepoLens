@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { fetchTree, fetchReadme, fetchFileContent, callAI, PROVIDERS, callOverView, callDiagram, callChat } from "../utilies/Utils";
 import { parseGitHubUrl } from "../utilies/Utils";
 import "../resource/global.css";
@@ -10,9 +10,12 @@ import ChatPanel from "./ChatPanel";
 import { UpdateNameModal, UpdatePasswordModal, DeleteAccountModal } from "./AccountModal";
 import { useAuth } from "../hooks/useAuth";
 import { buildNestedTree, parseDiagram, tabs } from "../utilies/Utils";
+import { KEY } from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 const GitHubExplainer = () => {
     const { user, authLoading, updateName, updatePassword, deleteAccount } = useAuth();
+    const navigate = useNavigate();
 
     const [url, setUrl] = useState("");
     const [provider, setProvider] = useState("gemini");
@@ -118,6 +121,24 @@ const GitHubExplainer = () => {
             <div style={{ width: 36, height: 36, border: "2px solid var(--bg3)", borderTopColor: "var(--accent)", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
         </div>
     );
+
+    useEffect(() => {
+        const validateuser = async () => {
+            const cookies = await cookieStore.get(KEY);
+            const apiRes = await fetch("/api/v1/auth/validate-user-by-jwt", {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + cookies.value
+                }
+            })
+            const data = await apiRes.json();
+            if (!data.success) {
+                navigate("/");
+            }
+        }
+        validateuser();
+    }, [])
 
     return (
         <>

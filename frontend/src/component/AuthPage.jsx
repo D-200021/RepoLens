@@ -238,7 +238,11 @@ const AuthPage = ({ onLogin, onRegister }) => {
         setLoading(true); setGlobalError("");
         try {
             const res = await onLogin(lEmail, lPass);
-            if (res?.success) setTimeout(() => navigate("/dashboard"), 800);
+            if (res?.success) setTimeout(() => {
+                setLEmail("");
+                setLPass("");
+                navigate("/dashboard");
+            }, 800);
             else setGlobalError(res?.message || "Login failed.");
         } catch (e) { setGlobalError(e.message); }
         finally { setLoading(false); }
@@ -262,8 +266,16 @@ const AuthPage = ({ onLogin, onRegister }) => {
             // provider + apiKey are passed to the register handler
             const res = await onRegister(sName, sEmail, sPass, sProvider, sApiKey.trim());
             if (res?.success) {
+                setSName("");
+                setSEmail("");
+                setSPass("");
+                setSConfirm("");
+                setSProvider("");
+                setSApiKey("");
                 setSuccess(res.message || "Account created! Signing you in…");
-                setTimeout(() => { setSuccess(""); switchMode("login"); }, 2000);
+                setTimeout(() => {
+                    setSuccess(""); switchMode("login");
+                }, 2000);
             } else {
                 setGlobalError(res?.message || "Registration failed.");
             }

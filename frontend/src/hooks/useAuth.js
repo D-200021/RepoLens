@@ -41,7 +41,7 @@ export function useAuth() {
     };
 
 
-    const signup = async (fullName, email, password) => {
+    const signup = async (fullName, email, password, provider, apiKey) => {
         const res = await fetch("/api/v1/auth/signup", {
             method: "POST",
             headers: {
@@ -50,7 +50,9 @@ export function useAuth() {
             body: JSON.stringify({
                 fullName,
                 email,
-                password
+                password,
+                provider,
+                apiKey
             })
         })
         const parsedRes = await res.json();

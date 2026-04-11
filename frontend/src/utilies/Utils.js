@@ -1,4 +1,5 @@
 import { KEY } from "../hooks/useAuth";
+import { jwtDecode } from "jwt-decode";
 
 export const PROVIDERS = {
     gemini: { name: "Gemini", label: "gemini-3-flash-preview", color: "#7F77DD", badge: "G" },
@@ -85,7 +86,8 @@ export const callAI = async (provider, owner, repo, fileCount, filePaths, readme
 
 export const callOverView = async (provider, owner, repo) => {
     try {
-        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const AUTH_TOKEN = await cookieStore.get(KEY);
+        const data = jwtDecode(AUTH_TOKEN.value);
         const response = await fetch("/api/v1/ai/overview", {
             method: "POST",
             headers: {
@@ -95,7 +97,8 @@ export const callOverView = async (provider, owner, repo) => {
             body: JSON.stringify({
                 provider,
                 owner,
-                repo
+                repo,
+                email: data.email
             })
         })
         return response.json();
@@ -107,7 +110,8 @@ export const callOverView = async (provider, owner, repo) => {
 
 export const callDiagram = async (provider, owner, repo) => {
     try {
-        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const AUTH_TOKEN = await cookieStore.get(KEY);
+        const data = jwtDecode(AUTH_TOKEN.value);
         const response = await fetch("/api/v1/ai/diagram", {
             method: "POST",
             headers: {
@@ -117,7 +121,8 @@ export const callDiagram = async (provider, owner, repo) => {
             body: JSON.stringify({
                 provider,
                 owner,
-                repo
+                repo,
+                email: data.email
             })
         })
         return response.json();
@@ -129,7 +134,8 @@ export const callDiagram = async (provider, owner, repo) => {
 
 export const callChat = async (provider, owner, repo, paths, message) => {
     try {
-        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const AUTH_TOKEN = await cookieStore.get(KEY);
+        const data = jwtDecode(AUTH_TOKEN.value);
         const response = await fetch("/api/v1/ai/chat", {
             method: "POST",
             headers: {
@@ -141,7 +147,8 @@ export const callChat = async (provider, owner, repo, paths, message) => {
                 owner,
                 repo,
                 paths,
-                message
+                message,
+                email: data.email
             })
         })
         return response.json();
@@ -152,7 +159,8 @@ export const callChat = async (provider, owner, repo, paths, message) => {
 
 export const callNodeExplaination = async (provider, owner, repo, nodeLabel, nodeKind) => {
     try {
-        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const AUTH_TOKEN = await cookieStore.get(KEY);
+        const data = jwtDecode(AUTH_TOKEN.value);
         const response = await fetch("/api/v1/ai/node-explaination", {
             method: "POST",
             headers: {
@@ -164,8 +172,25 @@ export const callNodeExplaination = async (provider, owner, repo, nodeLabel, nod
                 owner,
                 repo,
                 nodeLabel,
-                nodeKind
+                nodeKind,
+                email: data.email
             })
+        })
+        return response.json();
+    } catch (error) {
+        throw new Error(error.message || "AI error");
+    }
+}
+
+export const validateUserByJWT = async () => {
+    try {
+        const AUTH_TOKEN = await cookieStore.get(KEY);
+        const response = await fetch("/api/v1/auth/validate-user-by-jwt", {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + AUTH_TOKEN.value
+            }
         })
         return response.json();
     } catch (error) {

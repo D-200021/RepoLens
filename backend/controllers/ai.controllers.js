@@ -1,13 +1,15 @@
 import OverviewData from "../modals/overviewData.modal.js";
 import Diagram from "../modals/diagram.modal.js";
 import Prompts from "../prompts/Prompts.js";
-import { ai } from "../index.js";
+// import { ai } from "../index.js";
 import { fetchFileContentBE, fetchReadme, fetchTree } from "./git.controller.js";
 import NodeDetails from "../modals/nodeDetails.model.js";
+import { GoogleGenAI } from "@google/genai";
+import Signup from "../modals/auth.modal.js";
 
 export const getOverviewFromAI = async (req, res) => {
     try {
-        const { provider, owner, repo } = req.body;
+        const { provider, owner, repo, email } = req.body;
 
         if (!owner) {
             return res.status(400).json({ error: "Owner is required" });
@@ -34,13 +36,18 @@ export const getOverviewFromAI = async (req, res) => {
 
         const { systemPrompt, userPrompt } = Prompts.getOverview(owner, repo, filtered.length, filePaths, readMe);
 
+        const userData = await Signup.findOne({
+            email,
+            provider
+        });
+
+        const ai = new GoogleGenAI({
+            apiKey: userData.apiKey
+        });
+
         const response = await ai.models.generateContent({
             model: "gemini-3-flash-preview",
             contents: systemPrompt + " " + userPrompt,
-            config: {
-                temperature: 0.7,
-                enableEnhancedCivicAnswers: true
-            }
         });
 
 
@@ -63,7 +70,7 @@ export const getOverviewFromAI = async (req, res) => {
 
 export const getDiagramFromAI = async (req, res) => {
     try {
-        const { provider, owner, repo } = req.body;
+        const { provider, owner, repo, email } = req.body;
 
         if (!provider) {
             return res.status(400).json({ error: "Provider is required" });
@@ -87,6 +94,15 @@ export const getDiagramFromAI = async (req, res) => {
         const filePaths = filtered.map(f => f.path).join("\n");
 
         const { userPrompt, systemPrompt } = Prompts.getDiagram(owner, repo, filePaths);
+
+        const userData = await Signup.findOne({
+            email,
+            provider
+        });
+
+        const ai = new GoogleGenAI({
+            apiKey: userData.apiKey
+        });
 
         const response = await ai.models.generateContent({
             model: "gemini-3-flash-preview",
@@ -117,7 +133,7 @@ export const getDiagramFromAI = async (req, res) => {
 
 export const chatWithAI = async (req, res) => {
     try {
-        const { provider, owner, repo, paths, message } = req.body;
+        const { provider, owner, repo, paths, message, email } = req.body;
 
         if (!provider) {
             return res.status(400).json({ error: "Provider is required" });
@@ -152,6 +168,15 @@ export const chatWithAI = async (req, res) => {
 
         const userPrompt = Prompts.buildChatPrompt(owner, repo, filePaths, readMe, contents, message);
 
+        const userData = await Signup.findOne({
+            email,
+            provider
+        });
+
+        const ai = new GoogleGenAI({
+            apiKey: userData.apiKey
+        });
+
         const response = await ai.models.generateContent({
             model: "gemini-3-flash-preview",
             contents: userPrompt,
@@ -171,7 +196,7 @@ export const chatWithAI = async (req, res) => {
 export const getNodeExplaination = async (req, res) => {
     try {
         debugger;
-        const { provider, owner, repo, nodeLabel, nodeKind } = req.body;
+        const { provider, owner, repo, nodeLabel, nodeKind, email } = req.body;
 
         if (!provider) {
             return res.status(400).json({ error: "Provider is required" });
@@ -208,7 +233,16 @@ export const getNodeExplaination = async (req, res) => {
         const filtered = tree.filter(f => f.type === "blob" && !f.path.startsWith(".git"));
         const filePaths = filtered.map(f => f.path).join("\n");
 
-        const prompt = Prompts.getNodeExplainationPrompt(owner, repo, nodeLabel, nodeKind, filePaths)
+        const prompt = Prompts.getNodeExplainationPrompt(owner, repo, nodeLabel, nodeKind, filePaths);
+
+        const userData = await Signup.findOne({
+            email,
+            provider
+        });
+
+        const ai = new GoogleGenAI({
+            apiKey: userData.apiKey
+        });
 
         const response = await ai.models.generateContent({
             model: "gemini-3-flash-preview",

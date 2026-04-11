@@ -1,10 +1,11 @@
 import Signup from "../modals/auth.modal.js";
 import bcrypt from "bcryptjs";
 import { generateTokenAndSetCookies } from "../utils/generateToken.js";
+import jwt from "jsonwebtoken";
 
 export const signUp = async (req, res) => {
     try {
-        const { fullName, email, password } = req.body;
+        const { fullName, email, password, provider, apiKey } = req.body;
 
         if (!fullName || !email || !password) {
             return res.status(400).json({
@@ -25,7 +26,9 @@ export const signUp = async (req, res) => {
         const user = new Signup({
             fullName,
             email,
-            password
+            password,
+            provider,
+            apiKey
         });
 
         await user.save();
@@ -128,4 +131,33 @@ export const softDelete = async (req, res) => {
             message: "Internal server error"
         });
     }
+};
+
+export const validateUserByJWT = async (req, res) => {
+    try {
+        const token = req.headers.authorization?.split(" ")[1];
+
+        if (!token) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
+            if (err) {
+                return res.status(401).json({ message: "Unauthorized" });
+            }
+            req.user = user;
+        });
+
+        res.status(200).json({
+            success: true,
+            message: "User validated successfully",
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+
 };

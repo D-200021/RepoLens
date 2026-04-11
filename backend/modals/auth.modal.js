@@ -19,6 +19,14 @@ const signupSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    provider: {
+        type: String,
+        required: false
+    },
+    apiKey: {
+        type: String,
+        required: false
+    },
     isDeleted: {
         type: Boolean,
         default: false
