@@ -7,6 +7,7 @@ import connectToDB from "./db/connectToDB.js";
 import os from "os";
 import cors from "cors";
 import path from "path";
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
@@ -32,12 +33,19 @@ const corsOptions = {
     credentials: true
 };
 
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: "Too many requests from this IP, please try again later."
+});
+
 app.use(cors(corsOptions));
 app.use((req, res, next) => {
     res.removeHeader("x-powered-by");
     next();
 });
 app.use(express.json());
+app.use(limiter);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/git", gitRoute);
 app.use("/api/v1/ai", AiRoute);
