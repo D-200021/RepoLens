@@ -28,18 +28,18 @@ app.get("/", (req, res) => {
     res.send("Welcome to the API");
 });
 
-// if (cluster.isPrimary) {
-//     for (let i = 0; i < cups; i++) {
-//         cluster.fork();
-//     }
+if (cluster.isPrimary) {
+    for (let i = 0; i < cups; i++) {
+        cluster.fork();
+    }
 
-//     cluster.on("exit", (worker, code, signal) => {
-//         console.log(`Worker ${worker.process.pid} died`);
-//         cluster.fork();
-//     });
-// } else {
-app.listen(PORT, () => {
-    connectToDB();
-    console.log(`Server is running on http://localhost:${PORT}`);
-});
-// }
+    cluster.on("exit", (worker, code, signal) => {
+        console.log(`Worker ${worker.process.pid} died`);
+        cluster.fork();
+    });
+} else {
+    app.listen(PORT, () => {
+        connectToDB();
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}
