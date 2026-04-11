@@ -1,0 +1,110 @@
+.flow-root {
+    position: relative;
+}
+
+.flow-empty {
+    color: var(--text2);
+    font-size: 13px;
+    text-align: center;
+    padding: 60px 20px;
+    font-family: var(--font-mono);
+}
+
+.flow-empty-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.3;
+}
+
+.flow-hint {
+    font-size: 11px;
+    color: #5d6480;
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.flow-hint-icon {
+    color: var(--accent);
+    font-size: 12px;
+}
+
+.flow-canvas {
+    width: 100%;
+    overflow-x: auto;
+    position: relative;
+}
+
+/* SVG */
+.flow-grid-line {
+    stroke: rgba(255, 255, 255, 0.025);
+    stroke-width: 1;
+    stroke-dasharray: 4 8;
+}
+
+.flow-edge-bg {
+    fill: none;
+    stroke-width: 6;
+}
+
+.flow-edge-line {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-dasharray: 5 3;
+    marker-end: url(#flow-arrow);
+}
+
+/* Nodes */
+.flow-node {
+    cursor: pointer;
+}
+
+.flow-node-glow {
+    opacity: 0.12;
+}
+
+.flow-node-shadow {
+    opacity: 0.06;
+}
+
+.flow-node-body {
+    stroke-width: 0.7;
+}
+
+.flow-node-bar {}
+
+.flow-node-label {
+    dominant-baseline: central;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.flow-node-desc {
+    dominant-baseline: central;
+    font-size: 10px;
+    fill: rgba(155, 163, 188, 0.7);
+    font-family: 'Sora', sans-serif;
+}
+
+.flow-node-badge {
+    stroke-width: 0.5;
+}
+
+.flow-node-badge-text {
+    text-anchor: middle;
+    dominant-baseline: central;
+    font-size: 8px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+}
+
+.flow-node-hint {
+    text-anchor: end;
+    dominant-baseline: central;
+    font-size: 9px;
+    opacity: 0.5;
+}

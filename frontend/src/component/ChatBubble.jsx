@@ -1,4 +1,5 @@
 import { PROVIDERS } from "../utilies/Utils";
+import "../resource/ChatBubble.css";
 
 // ── Safe markdown + @mention parser ──────────────────────────────────────
 // Handles: **bold**, *italic*, `code`, @mentions — in one pass
@@ -244,90 +245,52 @@ export default function ChatBubble({ msg, provider }) {
     };
 
     return (
-        <div style={{
-            display: "flex",
-            justifyContent: isUser ? "flex-end" : "flex-start",
-            marginBottom: 14,
-            alignItems: "flex-end",
-            gap: 8,
-            animation: "fadeIn 0.2s ease",
-        }}>
+        <div className={`chat-row ${isUser ? "user" : "ai"}`}>
+
             {/* AI avatar */}
             {!isUser && (
-                <div style={{
-                    width: 26, height: 26, borderRadius: "50%",
-                    background: p.color,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 10, color: "#fff", fontWeight: 700,
-                    flexShrink: 0, marginBottom: 2,
-                    boxShadow: `0 0 12px ${p.color}55`,
-                }}>
+                <div
+                    className="chat-avatar ai"
+                    style={{ background: p.color, "--avatar-color": p.color }}
+                >
                     {p.badge}
                 </div>
             )}
 
-            <div style={{
-                maxWidth: "80%",
-                display: "flex", flexDirection: "column",
-                gap: 5,
-                alignItems: isUser ? "flex-end" : "flex-start",
-            }}>
-                {/* @mentioned file chips above bubble */}
+            <div className={`chat-bubble-wrap ${isUser ? "user" : "ai"}`}>
+
+                {/* Mentions */}
                 {hasMentions && (
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 4, justifyContent: "flex-end" }}>
+                    <div className={`chat-mentions ${isUser ? "user" : ""}`}>
                         {msg.mentions.map(f => {
                             const filename = (f.path || "").split("/").pop();
                             const ext = filename.split(".").pop()?.toLowerCase();
                             const color = extColor(f.path);
+
                             return (
-                                <div key={f.path} style={{
-                                    display: "flex", alignItems: "center", gap: 5,
-                                    padding: "3px 8px", borderRadius: 6,
-                                    background: "rgba(13,15,20,0.8)",
-                                    border: `1px solid ${color}44`,
-                                    fontSize: 10,
-                                    fontFamily: "'JetBrains Mono', monospace",
-                                    color,
-                                }}>
-                                    <span style={{ opacity: 0.6, fontSize: 9 }}>@</span>
+                                <div
+                                    key={f.path}
+                                    className="chat-chip"
+                                    style={{ "--chip-color": `${color}88`, color }}
+                                >
+                                    <span>@</span>
                                     {filename}
-                                    <span style={{ opacity: 0.4, fontSize: 8 }}>{ext?.toUpperCase()}</span>
+                                    <span className="ext">{ext?.toUpperCase()}</span>
                                 </div>
                             );
                         })}
                     </div>
                 )}
 
-                {/* Message bubble */}
-                <div style={{
-                    padding: "10px 14px",
-                    borderRadius: isUser ? "14px 14px 4px 14px" : "4px 14px 14px 14px",
-                    background: isUser
-                        ? "linear-gradient(135deg, #1e2d5a, #1a2448)"
-                        : "rgba(255,255,255,0.04)",
-                    color: isUser ? "#c8d8ff" : "#c4c8d8",
-                    fontSize: 13,
-                    lineHeight: 1.7,
-                    wordBreak: "break-word",
-                    border: isUser
-                        ? "1px solid rgba(91,138,245,0.3)"
-                        : "1px solid rgba(255,255,255,0.07)",
-                    boxShadow: isUser ? "0 2px 12px rgba(30,45,90,0.4)" : "none",
-                }}>
+                {/* Bubble */}
+                <div className={`chat-bubble ${isUser ? "user" : "ai"}`}>
                     <MessageContent text={msg.content} />
                 </div>
             </div>
 
             {/* User avatar */}
             {isUser && (
-                <div style={{
-                    width: 26, height: 26, borderRadius: "50%",
-                    background: "rgba(91,138,245,0.15)",
-                    border: "1px solid rgba(91,138,245,0.3)",
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    fontSize: 10, color: "#5b8af5",
-                    flexShrink: 0, marginBottom: 2, fontWeight: 600,
-                }}>
+                <div className="chat-avatar user">
                     U
                 </div>
             )}

@@ -1,0 +1,56 @@
+.ps-root {
+    display: flex;
+    gap: 3px;
+    background: var(--bg2);
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid var(--border);
+}
+
+/* Button */
+.ps-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font-ui);
+    background: transparent;
+    color: var(--text2);
+    transition: all 0.15s;
+}
+
+/* Active state */
+.ps-btn.active {
+    border: 1px solid var(--ps-color)44;
+    background: var(--ps-color)22;
+    color: var(--ps-color);
+}
+
+/* Badge */
+.ps-badge {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg3);
+    border: 1px solid var(--border-bright);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: var(--text2);
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: all 0.15s;
+}
+
+/* Badge active */
+.ps-badge.active {
+    background: var(--ps-color);
+    border: none;
+    color: #fff;
+}

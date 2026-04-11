@@ -144,7 +144,7 @@ body {
 
 /* Chat Input */
 .chat-input {
-    flex: 1;
+    /* flex: 1; */
     padding: 10px 14px;
     border-radius: var(--radius);
     border: 1px solid var(--border-bright);

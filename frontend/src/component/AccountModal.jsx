@@ -1,101 +1,70 @@
 import { useState } from "react";
 
-// ── Shared modal shell ────────────────────────────────────────────────────
+import "../resource/Modal.css";
+
 const Modal = ({ title, icon, iconColor, onClose, children }) => (
-    <div style={{
-        position: "fixed", inset: 0, zIndex: 200,
-        display: "flex", alignItems: "center", justifyContent: "center",
-        background: "rgba(0,0,0,0.65)", backdropFilter: "blur(6px)",
-        animation: "modalBgFade 0.2s ease",
-    }}>
-        <style>{`
-            @keyframes modalBgFade  { from { opacity: 0; } to { opacity: 1; } }
-            @keyframes modalSlideUp { from { opacity: 0; transform: translateY(20px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        `}</style>
-        <div style={{
-            width: "100%", maxWidth: 420, margin: "0 16px",
-            background: "var(--bg1)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: 18,
-            boxShadow: "0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(91,138,245,0.08)",
-            animation: "modalSlideUp 0.22s ease",
-            overflow: "hidden",
-        }}>
-            {/* Modal header */}
-            <div style={{ padding: "20px 24px 16px", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                    <div style={{
-                        width: 36, height: 36, borderRadius: 10,
-                        background: `${iconColor}18`, border: `1px solid ${iconColor}33`,
-                        display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17,
-                    }}>{icon}</div>
-                    <span style={{ fontSize: 15, fontWeight: 700, color: "var(--text0)", fontFamily: "var(--font-ui)" }}>{title}</span>
+    <div className="modal-overlay">
+        <div className="modal-box">
+            <div className="modal-header">
+                <div className="modal-header-left">
+                    <div
+                        className="modal-icon"
+                        style={{
+                            background: `${iconColor}18`,
+                            border: `1px solid ${iconColor}33`,
+                        }}
+                    >
+                        {icon}
+                    </div>
+                    <span className="modal-title">{title}</span>
                 </div>
-                <button onClick={onClose} style={{
-                    width: 30, height: 30, borderRadius: 8, border: "1px solid rgba(255,255,255,0.08)",
-                    background: "rgba(255,255,255,0.04)", color: "var(--text2)", fontSize: 14,
-                    cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center",
-                    transition: "all 0.15s",
-                }}
-                    onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; e.currentTarget.style.color = "var(--text0)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = "rgba(255,255,255,0.04)"; e.currentTarget.style.color = "var(--text2)"; }}
-                >✕</button>
+
+                <button className="modal-close" onClick={onClose}>✕</button>
             </div>
-            <div style={{ padding: "20px 24px 24px" }}>{children}</div>
+
+            <div className="modal-body">{children}</div>
         </div>
     </div>
 );
 
-// ── Shared modal input ────────────────────────────────────────────────────
 const ModalInput = ({ label, type = "text", value, onChange, placeholder, error }) => {
     const [focused, setFocused] = useState(false);
+
     return (
-        <div style={{ marginBottom: error ? 4 : 16 }}>
-            <label style={{ display: "block", fontSize: 11, fontWeight: 600, color: focused ? "var(--accent)" : "var(--text2)", marginBottom: 6, letterSpacing: "0.06em", textTransform: "uppercase", transition: "color 0.2s", fontFamily: "var(--font-ui)" }}>
+        <div className="modal-input-wrap">
+            <label className={`modal-label ${focused ? "focused" : ""}`}>
                 {label}
             </label>
+
             <input
-                type={type} value={value} onChange={onChange} placeholder={placeholder}
-                onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-                style={{
-                    width: "100%", height: 44, padding: "0 14px",
-                    borderRadius: 10, outline: "none", fontSize: 13.5,
-                    color: "var(--text0)", fontFamily: "var(--font-ui)",
-                    background: focused ? "rgba(91,138,245,0.05)" : "rgba(255,255,255,0.03)",
-                    border: `1px solid ${error ? "rgba(245,86,107,0.5)" : focused ? "rgba(91,138,245,0.5)" : "rgba(255,255,255,0.09)"}`,
-                    boxShadow: focused ? "0 0 0 3px rgba(91,138,245,0.1)" : "none",
-                    transition: "all 0.2s",
-                }}
+                type={type}
+                value={value}
+                onChange={onChange}
+                placeholder={placeholder}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                className={`modal-input ${focused ? "focused" : ""} ${error ? "error" : ""}`}
             />
-            {error && <div style={{ fontSize: 11, color: "#f5566b", marginTop: 5, fontFamily: "var(--font-mono)", display: "flex", alignItems: "center", gap: 4 }}><span>⚠</span>{error}</div>}
+
+            {error && (
+                <div className="modal-error">
+                    <span>⚠</span>{error}
+                </div>
+            )}
         </div>
     );
 };
 
-// ── Shared modal action button ────────────────────────────────────────────
 const ModalBtn = ({ children, onClick, danger, loading, disabled }) => {
-    const [hov, setHov] = useState(false);
-    const bg = danger
-        ? hov ? "rgba(245,86,107,0.2)" : "rgba(245,86,107,0.1)"
-        : hov ? "linear-gradient(135deg,#6b9af8,#8c7af8)" : "linear-gradient(135deg,#5b8af5,#7c6af5)";
+    const cls = `
+    modal-btn 
+    ${danger ? "danger" : "primary"} 
+    ${(loading || disabled) ? "disabled" : ""}
+  `;
+
     return (
-        <button onClick={onClick} disabled={loading || disabled}
-            onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-            style={{
-                height: 44, padding: "0 20px", borderRadius: 10, border: danger ? "1px solid rgba(245,86,107,0.3)" : "none",
-                background: loading || disabled ? "rgba(255,255,255,0.06)" : bg,
-                color: loading || disabled ? "var(--text2)" : danger ? "#f5566b" : "#fff",
-                fontSize: 13, fontWeight: 700, fontFamily: "var(--font-ui)",
-                cursor: loading || disabled ? "not-allowed" : "pointer",
-                transition: "all 0.2s", transform: hov && !loading && !disabled ? "translateY(-1px)" : "translateY(0)",
-                boxShadow: !danger && !loading && !disabled && hov ? "0 6px 20px rgba(91,138,245,0.35)" : "none",
-                display: "flex", alignItems: "center", justifyContent: "center", gap: 6,
-            }}
-        >
-            {loading
-                ? <span style={{ width: 16, height: 16, border: "2px solid rgba(255,255,255,0.2)", borderTopColor: "rgba(255,255,255,0.7)", borderRadius: "50%", animation: "spin 0.7s linear infinite", display: "inline-block" }} />
-                : children
-            }
+        <button onClick={onClick} disabled={loading || disabled} className={cls}>
+            {loading ? <span className="spinner" /> : children}
         </button>
     );
 };
