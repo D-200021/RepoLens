@@ -1,12 +1,14 @@
 import ProviderSwitcher from "./ProviderSwitcher";
 import UserMenu from "./UserMenu";
-import { useAuth } from "../hooks/useAuth";
+import { KEY, useAuth } from "../hooks/useAuth";
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 // ── RepoHeader ────────────────────────────────────────────────────────────
-const RepoHeader = ({ url, setUrl, provider, setProvider, loading, loadingStep, analyzeRepo, onUpdateName, onUpdatePassword, onDeleteAccount }) => {
+const RepoHeader = ({ url, setUrl, provider, setProvider, loading, loadingStep, analyzeRepo, onUpdateName, onUpdatePassword }) => {
 
-    const { logout, decodeJWT } = useAuth();
+    const { logout, decodeJWT, softDelete } = useAuth();
+    const navigate = useNavigate();
 
     const [userInfo, setUserInfo] = useState(null);
 
@@ -17,6 +19,17 @@ const RepoHeader = ({ url, setUrl, provider, setProvider, loading, loadingStep, 
         }
         fetchUser();
     }, [])
+
+    const handleSoftDelete = async () => {
+        const apiRes = await softDelete(userInfo.email);
+        if (apiRes.success) {
+            cookieStore.delete(KEY);
+            setUserInfo(null);
+            navigate("/");
+        } else {
+            console.log(apiRes.message);
+        }
+    }
 
     return (
         <header style={{
@@ -54,7 +67,7 @@ const RepoHeader = ({ url, setUrl, provider, setProvider, loading, loadingStep, 
                 onLogout={logout}
                 onUpdateName={onUpdateName}
                 onUpdatePassword={onUpdatePassword}
-                onDeleteAccount={onDeleteAccount}
+                onDeleteAccount={handleSoftDelete}
             />
 
         </header>

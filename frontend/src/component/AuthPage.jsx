@@ -159,7 +159,7 @@ const AuthPage = ({ onLogin, onRegister }) => {
                     navigate("/dashboard");
                 }, 1000);
             } else {
-                setSuccess(res.message);
+                setGlobalError(res.message);
             }
         }
         catch (e) { setGlobalError(e.message); }

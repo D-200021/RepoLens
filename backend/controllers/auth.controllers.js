@@ -63,6 +63,13 @@ export const signIn = async (req, res) => {
             });
         }
 
+        if (user.isDeleted) {
+            return res.status(400).json({
+                success: false,
+                message: "User is deleted"
+            });
+        }
+
         const isPasswordValid = await bcrypt.compare(password, user.password);
 
         if (!isPasswordValid) {
@@ -77,6 +84,42 @@ export const signIn = async (req, res) => {
         res.status(200).json({
             success: true,
             message: "Signed in successfully",
+        });
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
+export const softDelete = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        if (!email) {
+            return res.status(400).json({
+                success: false,
+                message: "Email is required"
+            });
+        }
+
+        const user = await Signup.findOne({ email });
+
+        if (!user) {
+            return res.status(400).json({
+                success: false,
+                message: "User not found"
+            });
+        }
+
+        user.isDeleted = true;
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: "User deleted successfully",
         });
     } catch (error) {
         console.log(error);

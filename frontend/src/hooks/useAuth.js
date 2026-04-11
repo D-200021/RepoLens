@@ -72,6 +72,22 @@ export function useAuth() {
         return parsedRes;
     }
 
+    const softDelete = async (email) => {
+        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const res = await fetch("/api/v1/auth/soft-delete", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + AUTH_TOKEN.value
+            },
+            body: JSON.stringify({
+                email
+            })
+        })
+        const parsedRes = await res.json();
+        return parsedRes;
+    }
+
     const decodeJWT = async () => {
         const user = await cookieStore.get(KEY);
         const data = jwtDecode(user.value);
@@ -84,6 +100,7 @@ export function useAuth() {
     return {
         authLoading,
         login, logout, signup,
-        updateName, updatePassword, deleteAccount, decodeJWT
+        updateName, updatePassword, deleteAccount, decodeJWT,
+        softDelete
     };
 }
