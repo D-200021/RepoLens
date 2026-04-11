@@ -61,3 +61,17 @@ export const fetchFileContent = async (req, res) => {
         console.log(error);
     }
 }
+
+export const fetchFileContentBE = async (owner, repo, path) => {
+    try {
+        const r = await fetch(
+            `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${path}`
+        );
+        if (!r.ok) return null;
+        const text = await r.text();
+        return text;
+    } catch (error) {
+        console.log(error);
+        return null;
+    }
+}

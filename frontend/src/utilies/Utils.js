@@ -127,6 +127,52 @@ export const callDiagram = async (provider, owner, repo) => {
 
 }
 
+export const callChat = async (provider, owner, repo, paths, message) => {
+    try {
+        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const response = await fetch("/api/v1/ai/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + AUTH_TOKEN.value
+            },
+            body: JSON.stringify({
+                provider,
+                owner,
+                repo,
+                paths,
+                message
+            })
+        })
+        return response.json();
+    } catch (error) {
+        throw new Error(error.message || "AI error");
+    }
+}
+
+export const callNodeExplaination = async (provider, owner, repo, nodeLabel, nodeKind) => {
+    try {
+        const AUTH_TOKEN = await cookieStore.get(KEY)
+        const response = await fetch("/api/v1/ai/node-explaination", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + AUTH_TOKEN.value
+            },
+            body: JSON.stringify({
+                provider,
+                owner,
+                repo,
+                nodeLabel,
+                nodeKind
+            })
+        })
+        return response.json();
+    } catch (error) {
+        throw new Error(error.message || "AI error");
+    }
+}
+
 // ── Utility: parse GitHub URL ─────────────────────────────────────────────
 export const parseGitHubUrl = (url) => {
     const m = url.match(/github\.com\/([^/]+)\/([^/\s?#]+)/);

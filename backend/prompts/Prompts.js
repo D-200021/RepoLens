@@ -91,7 +91,29 @@ Return ONLY this raw JSON (no markdown, no backticks):
         };
     },
 
-    buildChatPrompt: (owner, repo, filePaths, readme, fileContext) => {
+    getNodeExplainationPrompt: (owner, repo, nLabel, nkind, filePaths) => {
+        return `You are analyzing the "${nLabel}" component (kind: ${nkind}) in the GitHub repository "${owner}/${repo}".
+
+${filePaths ? `Repository files:\n${filePaths}` : ``}
+
+Return ONLY this raw JSON (no markdown, no backticks):
+{
+  "summary": "2-3 sentence overview of what this component does",
+  "role": "Its specific architectural role in this system",
+  "responsibilities": ["responsibility 1", "responsibility 2", "responsibility 3", "responsibility 4"],
+  "dependencies": ["dependency or import 1", "dependency 2"],
+  "exposes": ["what it exports or provides to other modules"],
+  "patterns": ["design pattern 1", "pattern 2"],
+  "dataFlow": "How data flows through this component — inputs and outputs explained",
+  "codeInsights": ["specific insight about the code", "another insight", "third insight"],
+  "whyItMatters": "Why this component is critical to the overall architecture"
+}
+  Note:- "You are a senior software architect. Return only valid raw JSON with no markdown."
+`;
+
+    },
+
+    buildChatPrompt: (owner, repo, filePaths, readme, fileContext, message) => {
         return `You are an expert code reviewer helping a developer understand a GitHub repository.
  
 Repository: ${owner}/${repo}
@@ -101,7 +123,10 @@ ${filePaths}
  
 README:
 ${readme}
-${fileContext ? `\n\nReferenced files — analyse their actual content:\n${fileContext}` : ""}
+
+${fileContext && fileContext.length > 0 ? `\n\nReferenced files — analyse their actual content:\n${fileContext.map(f => `### ${f.path}\n\`\`\`\n${f.content}\n\`\`\``).join("\n\n")}` : ""}
+
+This is the user's message: ${message} please answer it carefully and provide a detailed response.
  
 When files are referenced with @filename, give specific answers about that file — mention function names, line patterns, and implementation details. Use **bold** for file names, function names, and key terms.`;
     }

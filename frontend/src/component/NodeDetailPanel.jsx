@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { NODE_COLORS } from "../utilies/Utils";
+import { callNodeExplaination, NODE_COLORS } from "../utilies/Utils";
+
 
 const NodeDetailPanel = ({ node, repoData, provider, onClose }) => {
     const [explanation, setExplanation] = useState(null);
@@ -13,38 +14,8 @@ const NodeDetailPanel = ({ node, repoData, provider, onClose }) => {
         setFetched(true);
         (async () => {
             try {
-                const filePaths = repoData.flatTree?.map(f => f.path).join("\n") || "";
-                let fileContent = "";
-                const match = repoData.flatTree?.find(f =>
-                    f.path.toLowerCase().includes(node.label.toLowerCase().replace(/\.[^.]+$/, "")) ||
-                    node.label.toLowerCase().includes(f.path.split("/").pop().toLowerCase())
-                );
-                if (match) {
-                    try {
-                        const res = await fetch(`https://raw.githubusercontent.com/${repoData.owner}/${repoData.repo}/HEAD/${match.path}`);
-                        if (res.ok) fileContent = (await res.text()).slice(0, 3000);
-                    } catch (_) { }
-                }
 
-                const prompt = `You are analyzing the "${node.label}" component (kind: ${node.kind}) in the GitHub repository "${repoData.owner}/${repoData.repo}".
-
-${fileContent ? `File content:\n\`\`\`\n${fileContent}\n\`\`\`` : `Repository files:\n${filePaths.slice(0, 2000)}`}
-
-Return ONLY this raw JSON (no markdown, no backticks):
-{
-  "summary": "2-3 sentence overview of what this component does",
-  "role": "Its specific architectural role in this system",
-  "responsibilities": ["responsibility 1", "responsibility 2", "responsibility 3", "responsibility 4"],
-  "dependencies": ["dependency or import 1", "dependency 2"],
-  "exposes": ["what it exports or provides to other modules"],
-  "patterns": ["design pattern 1", "pattern 2"],
-  "dataFlow": "How data flows through this component — inputs and outputs explained",
-  "codeInsights": ["specific insight about the code", "another insight", "third insight"],
-  "whyItMatters": "Why this component is critical to the overall architecture"
-}`;
-
-                const raw = await callAI(provider, [{ role: "user", content: prompt }],
-                    "You are a senior software architect. Return only valid raw JSON with no markdown.");
+                const raw = await callNodeExplaination(provider, repoData.owner, repoData.repo, node.label, node.kind);
 
                 let parsed = null;
                 for (const attempt of [

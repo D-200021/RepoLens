@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchTree, fetchReadme, fetchFileContent, callAI, PROVIDERS, callOverView, callDiagram } from "../utilies/Utils";
+import { fetchTree, fetchReadme, fetchFileContent, callAI, PROVIDERS, callOverView, callDiagram, callChat } from "../utilies/Utils";
 import { parseGitHubUrl } from "../utilies/Utils";
 import "../resource/global.css";
 import RepoHeader from "./RepoHeader";
@@ -83,23 +83,27 @@ const GitHubExplainer = () => {
         setChatMessages(m => [...m, userMsg]);
         setChatLoading(true);
         try {
-            let fileContext = "";
-            if (mentionedFiles.length > 0) {
-                const contents = await Promise.all(mentionedFiles.map(async f => {
-                    try {
-                        const res = await fetch(`https://raw.githubusercontent.com/${repoData.owner}/${repoData.repo}/HEAD/${f.path}`);
-                        if (!res.ok) return null;
-                        return `### ${f.path}\n\`\`\`\n${(await res.text()).slice(0, 3000)}\n\`\`\``;
-                    } catch (_) { return null; }
-                }));
-                const loaded = contents.filter(Boolean);
-                if (loaded.length) fileContext = `\n\nReferenced files:\n\n${loaded.join("\n\n")}`;
-            }
-            const context = `Repository: ${repoData.owner}/${repoData.repo}\nFiles:\n${repoData.flatTree.slice(0, 80).map(f => f.path).join("\n")}\nREADME:\n${repoData.readme.slice(0, 1500)}`;
-            const reply = await callAI(chatProvider,
-                [...chatMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
-                `You are an expert code reviewer.\n\n${context}${fileContext}\n\nUse **bold** for file names, function names, and key terms.`
-            );
+            // let fileContext = "";
+            // if (mentionedFiles.length > 0) {
+            //     const contents = await Promise.all(mentionedFiles.map(async f => {
+            //         try {
+            //             const res = await fetch(`https://raw.githubusercontent.com/${repoData.owner}/${repoData.repo}/HEAD/${f.path}`);
+            //             if (!res.ok) return null;
+            //             return `### ${f.path}\n\`\`\`\n${(await res.text()).slice(0, 3000)}\n\`\`\``;
+            //         } catch (_) { return null; }
+            //     }));
+            //     const loaded = contents.filter(Boolean);
+            //     if (loaded.length) fileContext = `\n\nReferenced files:\n\n${loaded.join("\n\n")}`;
+            // }
+            // const context = `Repository: ${repoData.owner}/${repoData.repo}\nFiles:\n${repoData.flatTree.slice(0, 80).map(f => f.path).join("\n")}\nREADME:\n${repoData.readme.slice(0, 1500)}`;
+
+            // const reply = await callAI(chatProvider,
+            //     [...chatMessages, userMsg].map(m => ({ role: m.role, content: m.content })),
+            //     `You are an expert code reviewer.\n\n${context}${fileContext}\n\nUse **bold** for file names, function names, and key terms.`
+            // );
+
+            const reply = await callChat(provider, repoData.owner, repoData.repo, mentionedFiles, message);
+
             setChatMessages(m => [...m, { role: "assistant", content: reply }]);
         } catch (e) {
             setChatMessages(m => [...m, { role: "assistant", content: `⚠ Error: ${e.message}` }]);
