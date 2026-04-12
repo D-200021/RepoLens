@@ -18,7 +18,7 @@ if (process.env.MODE === "DEV") {
 }
 const app = express();
 const PORT = process.env.PORT || 3000;
-const cups = os.cpus().length;
+const numCpus = os.cpus().length;
 const __dirname = path.resolve();
 const corsOptions = {
     origin: (origin, callback) => {
@@ -57,22 +57,25 @@ app.use((req, res) => {
         path.join(__dirname, "frontend", "dist", "index.html")
     );
 });
-app.listen(PORT, () => {
-    if (cluster.isPrimary) {
-        for (let i = 0; i < cups; i++) {
-            cluster.fork();
-        }
 
-        cluster.on('exit', (worker, code, signal) => {
-            console.log(`Worker ${worker.process.pid} died`);
-            cluster.fork(); // Restart worker
-        });
-    } else {
-        // Workers can share any TCP connection
-        // In this case it is an HTTP server
-        connectToDB();
-        app.listen(PORT, () => {
-            console.log(`Worker ${process.pid} started on http://localhost:${PORT}`);
-        });
+if (cluster.isPrimary) {
+    console.log(`Primary ${process.pid} is running`);
+
+    // Fork workers
+    for (let i = 0; i < numCpus; i++) {
+        cluster.fork();
     }
-});
+
+    // Restart worker if it dies
+    cluster.on("exit", (worker, code, signal) => {
+        console.log(`Worker ${worker.process.pid} died`);
+        console.log("Starting a new worker...");
+        cluster.fork();
+    });
+
+} else {
+    app.listen(PORT, () => {
+        connectToDB();
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}
