@@ -51,10 +51,6 @@ app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/git", gitRoute);
 app.use("/api/v1/ai", AiRoute);
 
-app.get("/", (req, res) => {
-    res.send("Welcome to the API");
-});
-
 app.use(express.static(path.join(__dirname, "frontend", "dist")));
 
 app.use((req, res) => {
