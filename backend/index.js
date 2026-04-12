@@ -11,7 +11,7 @@ import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
-const allowedOrigins = ["https://dhruvsheth.onrender.com"];
+const allowedOrigins = ["https://repolens-jfro.onrender.com"];
 if (process.env.MODE === "DEV") {
     allowedOrigins.push("http://localhost:3000")
 }
