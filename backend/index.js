@@ -8,6 +8,7 @@ import os from "os";
 import cors from "cors";
 import path from "path";
 import rateLimit from "express-rate-limit";
+import cluster from "cluster";
 
 dotenv.config();
 
@@ -61,8 +62,22 @@ app.use((req, res) => {
         path.join(__dirname, "frontend", "dist", "index.html")
     );
 });
-
+connectToDB();
 app.listen(PORT, () => {
-    connectToDB();
-    console.log(`Server is running on http://localhost:${PORT}`);
+    if (cluster.isPrimary) {
+        for (let i = 0; i < cups; i++) {
+            cluster.fork();
+        }
+
+        cluster.on('exit', (worker, code, signal) => {
+            console.log(`Worker ${worker.process.pid} died`);
+            cluster.fork(); // Restart worker
+        });
+    } else {
+        // Workers can share any TCP connection
+        // In this case it is an HTTP server
+        app.listen(PORT, () => {
+            console.log(`Worker ${process.pid} started on http://localhost:${PORT}`);
+        });
+    }
 });
