@@ -39,6 +39,7 @@ const limiter = rateLimit({
     message: "Too many requests from this IP, please try again later."
 });
 
+app.enable('trust proxy', 1);
 app.use(cors(corsOptions));
 app.use((req, res, next) => {
     res.removeHeader("x-powered-by");
