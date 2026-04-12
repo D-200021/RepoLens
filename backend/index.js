@@ -8,6 +8,7 @@ import os from "os";
 import cors from "cors";
 import path from "path";
 import cluster from "cluster";
+import rateLimit from "express-rate-limit";
 
 dotenv.config();
 
@@ -32,6 +33,11 @@ const corsOptions = {
     },
     credentials: true
 };
+const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 100,
+    message: "Too many requests from this IP, please try again later."
+});
 
 app.use(cors(corsOptions));
 app.use((req, res, next) => {
@@ -39,6 +45,7 @@ app.use((req, res, next) => {
     next();
 });
 app.use(express.json());
+app.use(limiter);
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/git", gitRoute);
 app.use("/api/v1/ai", AiRoute);
@@ -50,7 +57,6 @@ app.use((req, res) => {
         path.join(__dirname, "frontend", "dist", "index.html")
     );
 });
-connectToDB();
 app.listen(PORT, () => {
     if (cluster.isPrimary) {
         for (let i = 0; i < cups; i++) {
@@ -64,6 +70,7 @@ app.listen(PORT, () => {
     } else {
         // Workers can share any TCP connection
         // In this case it is an HTTP server
+        connectToDB();
         app.listen(PORT, () => {
             console.log(`Worker ${process.pid} started on http://localhost:${PORT}`);
         });
