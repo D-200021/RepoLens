@@ -70,7 +70,7 @@ if (cluster.isPrimary) {
     // Restart worker if it dies
     cluster.on("exit", (worker, code, signal) => {
         console.log(`Worker ${worker.process.pid} died`);
-        console.log("Starting a new worker...");
+        console.log("Starting a new worker...", code, signal);
         cluster.fork();
     });
 
