@@ -47,6 +47,9 @@ app.use((req, res, next) => {
 });
 app.use(express.json());
 app.use(limiter);
+app.use("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/git", gitRoute);
 app.use("/api/v1/ai", AiRoute);
